@@ -1,0 +1,30 @@
+# Virtual environment
+venv/
+.venv/
+env/
+
+# Secrets
+.env
+*.pem
+
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Django
+db.sqlite3
+*.sqlite3
+*.log
+/staticfiles/
+/media/
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
