@@ -1,0 +1,1 @@
+# Status choices, shared constants
