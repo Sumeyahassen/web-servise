@@ -125,3 +125,5 @@ SEAT_HOLD_MINUTES = config("SEAT_HOLD_MINUTES", default=10, cast=int)
 CHAPA_SECRET_KEY = config("CHAPA_SECRET_KEY", default="")
 CHAPA_WEBHOOK_SECRET = config("CHAPA_WEBHOOK_SECRET", default="")
 CHAPA_BASE_URL = config("CHAPA_BASE_URL", default="https://api.chapa.co/v1")
+MEDIA_URL = "media/"
+MEDIA_ROOT = BASE_DIR / "media"
