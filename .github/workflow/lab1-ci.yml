@@ -1,0 +1,125 @@
+# ============================================================
+# Lab-1 CI/CD Pipeline
+# Purpose: automatically test and deploy code when it is pushed to GitHub
+#   - dev  branch -> tests + Staging (testing environment) deploy
+#   - main branch -> tests + Production (live environment) deploy
+# ============================================================
+
+name: Lab-1 CI/CD
+
+# ------------------------------------------------------------
+# Triggers: when should this pipeline run?
+# ------------------------------------------------------------
+on:
+  # Run when code is pushed or merged into dev or main
+  push:
+    branches: [dev, main]
+    paths:                             # Only run if lab-1 files changed
+      - "lab-1/**"
+      - ".github/workflows/lab1-ci.yml"
+
+  # Run when a Pull Request targets dev or main
+  # Purpose: verify the code is healthy BEFORE it gets merged
+  pull_request:
+    branches: [dev, main]
+    paths:
+      - "lab-1/**"
+
+# ------------------------------------------------------------
+# Prevent two runs on the same branch at the same time.
+# A new push cancels the older run (saves time and resources).
+# ------------------------------------------------------------
+concurrency:
+  group: lab1-${{ github.ref }}
+  cancel-in-progress: true
+
+# All "run" commands execute inside the lab-1 folder
+defaults:
+  run:
+    working-directory: lab-1
+
+jobs:
+  # ==========================================================
+  # JOB 1: CI - Check the code
+  # Runs in every case (pushes to dev/main and all PRs)
+  # ==========================================================
+  test:
+    name: Lint and Test
+    runs-on: ubuntu-latest
+
+    steps:
+      # Download the repository code onto the runner machine
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      # Install Python (pip cache makes later runs faster)
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: lab-1/requirements.txt
+
+      # Install project dependencies (Django, DRF, etc.)
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # Check code style and simple errors (e.g. unused imports)
+      - name: Lint with flake8
+        run: flake8 . --exclude=env,venv,migrations --max-line-length=120
+
+      # Fails if you changed a model but forgot to create a migration
+      - name: Check for missing migrations
+        run: python manage.py makemigrations --check --dry-run
+
+      # Reports Django configuration problems
+      - name: Django system check
+        run: python manage.py check
+
+      # Run the automated tests (tests.py)
+      - name: Run tests
+        run: python manage.py test
+
+  # ==========================================================
+  # JOB 2: CD - Deploy to Staging
+  # When: code is pushed/merged into dev AND tests passed
+  # Purpose: try the new code on a test server before real users see it
+  # ==========================================================
+  deploy-staging:
+    name: Deploy to Staging
+    needs: test                        # Will not run if "test" fails
+    if: github.ref == 'refs/heads/dev' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: staging               # Uses separate secrets for staging
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to staging
+        run: echo "Deploying lab-1 to STAGING ..."
+        # Replace the line above with a real deploy when ready:
+        # run: curl -X POST "${{ secrets.STAGING_DEPLOY_HOOK }}"
+
+  # ==========================================================
+  # JOB 3: CD - Deploy to Production
+  # When: code is pushed/merged into main AND tests passed
+  # Purpose: release the verified code to real users
+  # ==========================================================
+  deploy-production:
+    name: Deploy to Production
+    needs: test                        # Will not run if "test" fails
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    environment: production            # Can require manual approval before deploy
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Deploy to production
+        run: echo "Deploying lab-1 to PRODUCTION ..."
+        # Replace the line above with a real deploy when ready:
+        # run: curl -X POST "${{ secrets.PROD_DEPLOY_HOOK }}"
