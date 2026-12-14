@@ -1,0 +1,17 @@
+# Web framework
+Django>=5.0,<6.0
+
+# REST API support (serializers, viewsets, routers)
+djangorestframework>=3.15
+
+# Allows the HTML frontend to call the API from another origin (CORS)
+django-cors-headers>=4.3
+
+# PostgreSQL driver (Django <-> PostgreSQL)
+psycopg2-binary>=2.9
+
+# Reads variables from the .env file
+python-dotenv>=1.0
+
+# Code style checker (used in CI)
+flake8>=7.0
