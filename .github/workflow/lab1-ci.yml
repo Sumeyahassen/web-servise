@@ -24,6 +24,7 @@ on:
     branches: [dev, main]
     paths:
       - "lab-1/**"
+      - ".github/workflows/lab1-ci.yml"
 
 # ------------------------------------------------------------
 # Prevent two runs on the same branch at the same time.
@@ -46,6 +47,33 @@ jobs:
   test:
     name: Lint and Test
     runs-on: ubuntu-latest
+
+    # Starts a temporary PostgreSQL server just for this job
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: student_db
+          POSTGRES_USER: student_user
+          POSTGRES_PASSWORD: student_pass
+        ports:
+          - 5432:5432
+        # Wait until the database is ready before running steps
+        options: >-
+          --health-cmd "pg_isready -U student_user -d student_db"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    # Database settings for all steps in this job
+    env:
+      SECRET_KEY: ci-test-key
+      DEBUG: "False"
+      DB_NAME: student_db
+      DB_USER: student_user
+      DB_PASSWORD: student_pass
+      DB_HOST: localhost
+      DB_PORT: 5432
 
     steps:
       # Download the repository code onto the runner machine

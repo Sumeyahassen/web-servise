@@ -88,7 +88,11 @@ def confirm_payment(tx_ref):
 
     if verified["status"] == "pending":
         return payment
-
+    if verified["status"] != "success":
+        # Chapa says "failed/cancelled" while a checkout is open but unpaid,
+        # so it is only final once the seat hold has ended
+        if timezone.now() < payment.booking.expires_at:
+            return payment
     with transaction.atomic():
         payment = Payment.objects.select_for_update().get(tx_ref=tx_ref)
         if payment.status != Payment.Status.INITIATED:

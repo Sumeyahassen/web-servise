@@ -1,0 +1,66 @@
+# ============================================================
+# .gitignore for Django + PostgreSQL project (Lab-1)
+# Purpose: tell Git which files must NOT be tracked or pushed
+# ============================================================
+
+# ---------- Python compiled files ----------
+__pycache__/
+*.py[cod]
+*.pyo
+
+# ---------- Virtual environments ----------
+env/
+venv/
+.venv/
+ENV/
+
+# ---------- Secrets and environment variables ----------
+# NEVER push passwords, SECRET_KEY, or API keys
+.env
+.env.*
+# Keep the safe example file so teammates know which variables are needed
+!.env.example
+*.pem
+*.key
+
+# ---------- Local databases ----------
+# Project uses PostgreSQL, but ignore SQLite files just in case
+db.sqlite3
+db.sqlite3-journal
+*.sqlite3
+
+# ---------- PostgreSQL data (if a local data folder is mounted) ----------
+pgdata/
+postgres-data/
+*.dump
+*.sql.backup
+
+# ---------- Django generated files ----------
+*.log
+local_settings.py
+# User-uploaded files
+media/
+# Created by collectstatic
+staticfiles/
+
+# ---------- Test and coverage output ----------
+.coverage
+htmlcov/
+.pytest_cache/
+.tox/
+
+# ---------- IDE / editor settings ----------
+.vscode/
+.idea/
+*.swp
+
+# ---------- Operating system files ----------
+# macOS
+.DS_Store
+# Windows
+Thumbs.db
+
+# ---------- Build / packaging ----------
+build/
+dist/
+*.egg-info/

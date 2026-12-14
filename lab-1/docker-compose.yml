@@ -1,0 +1,16 @@
+# Runs a PostgreSQL server for local development
+services:
+  db:
+    image: postgres:16
+    container_name: lab1_postgres
+    environment:
+      POSTGRES_DB: student_db          # database name
+      POSTGRES_USER: student_user      # database user
+      POSTGRES_PASSWORD: student_pass  # development password only
+    ports:
+      - "5437:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data   # keeps data after restart
+
+volumes:
+  pgdata:
