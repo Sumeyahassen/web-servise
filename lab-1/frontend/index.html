@@ -1,0 +1,300 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Student Management Client</title>
+    <style>
+        body {
+            font-family: Arial;
+            margin: 30px;
+        }
+
+        section {
+            border: 1px solid #ccc;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        input, select, button {
+            padding: 8px;
+            margin: 5px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        li {
+            margin: 8px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Student Management System</h1>
+
+    <!-- STUDENTS -->
+    <section>
+        <h2>Students</h2>
+
+        <input id="name" placeholder="Student Name">
+        <input id="email" placeholder="Email">
+        <input id="department" placeholder="Department">
+        <input id="year" type="number" placeholder="Year">
+
+        <button onclick="addStudent()">Add Student</button>
+
+        <ul id="studentList"></ul>
+    </section>
+
+    <!-- COURSES -->
+    <section>
+        <h2>Courses</h2>
+
+        <input id="courseCode" placeholder="Course Code">
+        <input id="courseName" placeholder="Course Name">
+        <input id="creditHours" type="number" placeholder="Credit Hours">
+
+        <button onclick="addCourse()">Add Course</button>
+
+        <ul id="courseList"></ul>
+    </section>
+
+    <!-- ENROLLMENTS -->
+    <section>
+        <h2>Enrollments</h2>
+
+        <select id="studentSelect">
+            <option value="">Select Student</option>
+        </select>
+
+        <select id="courseSelect">
+            <option value="">Select Course</option>
+        </select>
+
+        <input id="semester" placeholder="Semester">
+
+        <button onclick="addEnrollment()">Enroll Student</button>
+
+        <ul id="enrollmentList"></ul>
+    </section>
+
+
+<script>
+
+const API = "http://127.0.0.1:2000/api";
+
+
+// LOAD ALL DATA
+async function loadData() {
+    await loadStudents();
+    await loadCourses();
+    await loadEnrollments();
+}
+
+
+// STUDENTS
+
+async function loadStudents() {
+    const response = await fetch(API + "/student/");
+    const students = await response.json();
+
+    studentList.innerHTML = "";
+    studentSelect.innerHTML = '<option value="">Select Student</option>';
+
+    students.forEach(student => {
+        studentList.innerHTML += `
+            <li>
+                ${student.name} - ${student.email}
+                <button onclick="deleteRecord('students', ${student.id})">
+                    Delete
+                </button>
+            </li>
+        `;
+
+        studentSelect.innerHTML += `
+            <option value="${student.id}">
+                ${student.name}
+            </option>
+        `;
+    });
+}
+
+
+async function addStudent() {
+    const student = {
+        name: document.getElementById("name").value,
+        email: document.getElementById("email").value,
+        department: document.getElementById("department").value,
+        year: Number(document.getElementById("year").value)
+    };
+
+    const response = await fetch(API + "/student/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(student)
+    });
+
+    const result = await response.text();
+
+    if (!response.ok) {
+        alert("Error: " + result);
+        return;
+    }
+
+    alert("Student added successfully!");
+
+    document.getElementById("name").value = "";
+    document.getElementById("email").value = "";
+    document.getElementById("department").value = "";
+    document.getElementById("year").value = "";
+
+    loadStudents();
+}
+
+
+// COURSES
+
+async function loadCourses() {
+    const response = await fetch(API + "/course/");
+    const courses = await response.json();
+
+    courseList.innerHTML = "";
+    courseSelect.innerHTML = '<option value="">Select Course</option>';
+
+    courses.forEach(course => {
+        courseList.innerHTML += `
+            <li>
+                ${course.course_code} - ${course.course_name}
+                <button onclick="deleteRecord('courses', ${course.id})">
+                    Delete
+                </button>
+            </li>
+        `;
+
+        courseSelect.innerHTML += `
+            <option value="${course.id}">
+                ${course.course_name}
+            </option>
+        `;
+    });
+}
+
+
+async function addCourse() {
+    const course = {
+        course_code: document.getElementById("courseCode").value,
+        course_name: document.getElementById("courseName").value,
+        credit_hours: Number(document.getElementById("creditHours").value),
+        description: ""
+    };
+
+    const response = await fetch(API + "/course/", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(course)
+    });
+
+    const result = await response.text();
+
+    if (!response.ok) {
+        alert("Error: " + result);
+        return;
+    }
+
+    alert("Course added successfully!");
+
+    document.getElementById("courseCode").value = "";
+    document.getElementById("courseName").value = "";
+    document.getElementById("creditHours").value = "";
+
+    loadCourses();
+}
+
+
+// ENROLLMENTS
+
+async function loadEnrollments() {
+    const response = await fetch(API + "/enrollment/");
+    const enrollments = await response.json();
+
+    enrollmentList.innerHTML = "";
+
+    enrollments.forEach(enrollment => {
+        enrollmentList.innerHTML += `
+            <li>
+                Student ID: ${enrollment.student}
+                - Course ID: ${enrollment.course}
+                - ${enrollment.semester}
+
+                <button onclick="deleteRecord('enrollments', ${enrollment.id})">
+                    Delete
+                </button>
+            </li>
+        `;
+    });
+}
+
+
+async function addEnrollment() {
+
+    const enrollment = {
+        student: Number(document.getElementById("studentSelect").value),
+        course: Number(document.getElementById("courseSelect").value),
+        semester: document.getElementById("semester").value.trim()
+    };
+
+    if (!enrollment.student || !enrollment.course || !enrollment.semester) {
+        alert("Please select a student, course, and semester.");
+        return;
+    }
+
+    const response = await fetch(API + "/enrollments/", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(enrollment)
+    });
+
+    const result = await response.text();
+
+    if (!response.ok) {
+        alert("Enrollment Error: " + result);
+        return;
+    }
+
+    alert("Student enrolled successfully!");
+
+    document.getElementById("semester").value = "";
+
+    loadEnrollments();
+}
+
+// DELETE RECORD
+
+async function deleteRecord(type, id) {
+    const confirmDelete = confirm("Are you sure you want to delete?");
+
+    if (!confirmDelete) return;
+
+    const response = await fetch(`${API}/${type}/${id}/`, {
+        method: "DELETE"
+    });
+
+    if (!response.ok) {
+        alert("Could not delete record.");
+        return;
+    }
+
+    loadData();
+}
+
+
+// INITIAL LOAD
+loadData();
+
+</script>
+
+</body>
+</html>
