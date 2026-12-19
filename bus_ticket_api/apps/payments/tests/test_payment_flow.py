@@ -88,13 +88,25 @@ class PaymentFlowTest(APITestCase):
 
     def test_pending_payment_stays_initiated(self):
         tx_ref = self.initiate().data["tx_ref"]
-        with patch("apps.payments.services.chapa.verify", return_value={"status": "pending", "raw": {}}):
+        with patch("apps.payments.services.chapa.verify",
+                   return_value={"status": "pending", "raw": {}}):
             response = self.client.get(self.status_url(tx_ref))
         self.assertEqual(response.data["status"], "initiated")
 
-    def test_failed_payment_marked_failed(self):
+    def test_unpaid_checkout_stays_initiated_while_hold_active(self):
         tx_ref = self.initiate().data["tx_ref"]
-        with patch("apps.payments.services.chapa.verify", return_value=verified(status="failed")):
+        with patch("apps.payments.services.chapa.verify",
+                   return_value=verified(status="failed/cancelled")):
+            response = self.client.get(self.status_url(tx_ref))
+        self.assertEqual(response.data["status"], "initiated")
+
+    def test_unpaid_payment_marked_failed_after_hold_expires(self):
+        tx_ref = self.initiate().data["tx_ref"]
+        Booking.objects.filter(pk=self.booking.pk).update(
+            expires_at=timezone.now() - timedelta(minutes=1)
+        )
+        with patch("apps.payments.services.chapa.verify",
+                   return_value=verified(status="failed/cancelled")):
             response = self.client.get(self.status_url(tx_ref))
         self.assertEqual(response.data["status"], "failed")
 
@@ -108,14 +120,11 @@ class PaymentFlowTest(APITestCase):
 
     @override_settings(CHAPA_WEBHOOK_SECRET="")
     def test_webhook_confirms_payment(self):
-        self.client.force_authenticate(user=None)
-        user_client_tx = None
-        self.client.force_authenticate(user=self.user)
-        user_client_tx = self.initiate().data["tx_ref"]
-        self.client.force_authenticate(user=None)
+        tx_ref = self.initiate().data["tx_ref"]
+        self.client.force_authenticate(user=None)  # Chapa's server is not logged in
         with patch("apps.payments.services.chapa.verify", return_value=verified()):
             response = self.client.post(
-                reverse("chapa-webhook"), {"tx_ref": user_client_tx}, format="json")
+                reverse("chapa-webhook"), {"tx_ref": tx_ref}, format="json")
         self.assertEqual(response.status_code, 200)
         self.booking.refresh_from_db()
         self.assertEqual(self.booking.status, "confirmed")
