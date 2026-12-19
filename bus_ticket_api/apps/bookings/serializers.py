@@ -66,3 +66,12 @@ class BookingSerializer(serializers.ModelSerializer):
             "created_at",
             "tickets",
         ]
+class PassengerUpdateSerializer(serializers.Serializer):
+    seat_number = serializers.CharField(max_length=5)
+    passenger_name = serializers.CharField(max_length=150, required=False)
+    passenger_phone = serializers.CharField(max_length=15, required=False, allow_blank=True)
+    passenger_id_number = serializers.CharField(max_length=50, required=False, allow_blank=True)
+
+
+class BookingUpdateSerializer(serializers.Serializer):
+    passengers = PassengerUpdateSerializer(many=True, min_length=1, max_length=5)

@@ -8,7 +8,12 @@ from apps.transport.models import Trip
 
 from . import services
 from .models import Booking, TripSeat
-from .serializers import BookingCreateSerializer, BookingSerializer, TripSeatSerializer
+from .serializers import (
+    BookingCreateSerializer,
+    BookingSerializer,
+    BookingUpdateSerializer,
+    TripSeatSerializer,
+)
 
 
 class TripSeatListView(generics.ListAPIView):
@@ -33,9 +38,10 @@ class BookingViewSet(
 ):
     permission_classes = [IsAuthenticated]
     filter_backends = []
+    http_method_names = ["get", "post", "patch", "delete", "head", "options"]  # no PUT
 
     def get_queryset(self):
-        # Users only ever see their own bookings
+        # Users only ever see their own bookings (someone else's booking gives 404)
         return (
             Booking.objects.filter(user=self.request.user)
             .select_related("trip")
@@ -45,6 +51,8 @@ class BookingViewSet(
     def get_serializer_class(self):
         if self.action == "create":
             return BookingCreateSerializer
+        if self.action == "partial_update":
+            return BookingUpdateSerializer
         return BookingSerializer
 
     def create(self, request, *args, **kwargs):
@@ -62,8 +70,24 @@ class BookingViewSet(
             status=status.HTTP_201_CREATED if created else status.HTTP_200_OK,
         )
 
+    def partial_update(self, request, *args, **kwargs):
+        """PATCH: edit passenger details on an unpaid booking."""
+        booking = self.get_object()
+        serializer = BookingUpdateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        booking = services.update_passengers(
+            booking_id=booking.pk, passengers=serializer.validated_data["passengers"]
+        )
+        return Response(BookingSerializer(booking).data)
+
+    def destroy(self, request, *args, **kwargs):
+        """DELETE: cancel an unpaid booking and release its seats."""
+        booking = self.get_object()
+        services.cancel_booking(booking_id=booking.pk)
+        return Response(status=status.HTTP_204_NO_CONTENT)
+
     @action(detail=True, methods=["post"])
     def cancel(self, request, pk=None):
-        booking = self.get_object()  # 404 if it is not the user's booking
+        booking = self.get_object()
         booking = services.cancel_booking(booking_id=booking.pk)
         return Response(BookingSerializer(booking).data)

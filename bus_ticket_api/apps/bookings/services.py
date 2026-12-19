@@ -92,7 +92,7 @@ def create_booking(*, user, trip_id, passengers, idempotency_key=None):
 
     for seat in seats:
         seat.status = TripSeat.Status.HELD
-        seat.held_by_booking = booking
+        seat.held_by_booking = booking # type: ignore
         seat.hold_expires_at = expires_at
     TripSeat.objects.bulk_update(seats, ["status", "held_by_booking", "hold_expires_at"])
 
@@ -125,4 +125,33 @@ def cancel_booking(*, booking_id):
     booking.tickets.update(status=Ticket.Status.CANCELLED) # type: ignore
     booking.status = Booking.Status.CANCELLED
     booking.save(update_fields=["status", "updated_at"])
+    return booking
+@transaction.atomic
+def update_passengers(*, booking_id, passengers):
+    """Edit passenger details on an unpaid booking that is still on hold."""
+    booking = Booking.objects.select_for_update().get(pk=booking_id)
+    if booking.status != Booking.Status.PENDING or booking.expires_at <= timezone.now():
+        raise ValidationError("Only unpaid bookings that are still on hold can be edited.")
+
+    tickets = {
+        t.trip_seat.seat_number: t
+        for t in booking.tickets.exclude(status=Ticket.Status.CANCELLED).select_related("trip_seat")
+    }
+
+    seen = set()
+    for p in passengers:
+        seat = p["seat_number"]
+        if seat in seen:
+            raise ValidationError({"passengers": "Each seat can appear only once."})
+        seen.add(seat)
+
+        ticket = tickets.get(seat)
+        if ticket is None:
+            raise ValidationError({"passengers": f"Seat {seat} is not part of this booking."})
+
+        for field in ("passenger_name", "passenger_phone", "passenger_id_number"):
+            if field in p:
+                setattr(ticket, field, p[field])
+        ticket.save()
+
     return booking
