@@ -1,8 +1,9 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import { BusIcon } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
+import { btnCls, cardCls, inputCls, labelCls } from '../ui'
 import { apiError, toE164 } from '../utils'
-import { btnCls, inputCls } from '../ui'
 
 export default function Register() {
   const { register } = useAuth()
@@ -30,23 +31,98 @@ export default function Register() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="mx-auto mt-10 max-w-sm space-y-4 rounded-xl bg-white p-6 shadow">
-      <h1 className="text-xl font-bold">Create account</h1>
-      {error && <p className="rounded bg-red-50 p-2 text-sm text-red-700">{error}</p>}
-      <input className={inputCls} placeholder="Full name" value={form.full_name}
-        onChange={set('full_name')} required />
-      <input className={inputCls} placeholder="Phone (0911223344)" value={form.phone}
-        onChange={set('phone')} required />
-      <input className={inputCls} type="email" placeholder="Email (optional)" value={form.email}
-        onChange={set('email')} />
-      <input className={inputCls} type="password" placeholder="Password (min 8 characters)"
-        value={form.password} onChange={set('password')} minLength={8} required />
-      <button className={`${btnCls} w-full`} disabled={busy}>
-        {busy ? 'Please wait...' : 'Register'}
-      </button>
-      <p className="text-center text-sm text-gray-600">
-        Have an account? <Link to="/login" className="text-green-700 underline">Login</Link>
-      </p>
-    </form>
+    <div className="mx-auto mt-4 max-w-md sm:mt-8">
+      <form onSubmit={onSubmit} className={`${cardCls} space-y-4 p-6 sm:p-8`}>
+        <div className="text-center">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+            <BusIcon className="h-6 w-6" />
+          </span>
+          <h1 className="mt-3 text-2xl font-extrabold text-slate-900">Create account</h1>
+          <p className="mt-1 text-sm text-slate-500">Book seats and keep your tickets in one place</p>
+        </div>
+
+        {error && (
+          <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+            {error}
+          </p>
+        )}
+
+        <div>
+          <label htmlFor="reg-name" className={labelCls}>
+            Full name
+          </label>
+          <input
+            id="reg-name"
+            autoComplete="name"
+            className={inputCls}
+            placeholder="Abebe Kebede"
+            value={form.full_name}
+            onChange={set('full_name')}
+            required
+          />
+        </div>
+
+        <div>
+          <label htmlFor="reg-phone" className={labelCls}>
+            Phone number
+          </label>
+          <input
+            id="reg-phone"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            className={inputCls}
+            placeholder="0911223344"
+            value={form.phone}
+            onChange={set('phone')}
+            required
+          />
+        </div>
+
+        <div>
+          <label htmlFor="reg-email" className={labelCls}>
+            Email (optional)
+          </label>
+          <input
+            id="reg-email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            className={inputCls}
+            placeholder="you@example.com"
+            value={form.email}
+            onChange={set('email')}
+          />
+        </div>
+
+        <div>
+          <label htmlFor="reg-password" className={labelCls}>
+            Password
+          </label>
+          <input
+            id="reg-password"
+            className={inputCls}
+            type="password"
+            autoComplete="new-password"
+            placeholder="Min 8 characters"
+            value={form.password}
+            onChange={set('password')}
+            minLength={8}
+            required
+          />
+        </div>
+
+        <button className={`${btnCls} w-full`} disabled={busy}>
+          {busy ? 'Creating account...' : 'Register'}
+        </button>
+
+        <p className="text-center text-sm text-slate-600">
+          Have an account?{' '}
+          <Link to="/login" className="font-semibold text-emerald-700 hover:underline">
+            Login
+          </Link>
+        </p>
+      </form>
+    </div>
   )
 }
