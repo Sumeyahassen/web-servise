@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { BusIcon } from '../components/Icons'
+import { BusIcon, EyeIcon, EyeOffIcon } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
 import { btnCls, cardCls, inputCls, labelCls } from '../ui'
 import { apiError, toE164 } from '../utils'
@@ -9,6 +9,7 @@ export default function Register() {
   const { register } = useAuth()
   const navigate = useNavigate()
   const [form, setForm] = useState({ full_name: '', phone: '', email: '', password: '' })
+  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
 
@@ -99,17 +100,27 @@ export default function Register() {
           <label htmlFor="reg-password" className={labelCls}>
             Password
           </label>
-          <input
-            id="reg-password"
-            className={inputCls}
-            type="password"
-            autoComplete="new-password"
-            placeholder="Min 8 characters"
-            value={form.password}
-            onChange={set('password')}
-            minLength={8}
-            required
-          />
+          <div className="relative">
+            <input
+              id="reg-password"
+              className={`${inputCls} pr-11`}
+              type={showPassword ? 'text' : 'password'}
+              autoComplete="new-password"
+              placeholder="Min 8 characters"
+              value={form.password}
+              onChange={set('password')}
+              minLength={8}
+              required
+            />
+            <button
+              type="button"
+              onClick={() => setShowPassword((v) => !v)}
+              aria-label={showPassword ? 'Hide password' : 'Show password'}
+              className="absolute right-2 top-1/2 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-lg text-slate-500 transition hover:bg-slate-100 hover:text-slate-800"
+            >
+              {showPassword ? <EyeOffIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
+            </button>
+          </div>
         </div>
 
         <button className={`${btnCls} w-full`} disabled={busy}>
