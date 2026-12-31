@@ -37,11 +37,11 @@ export default function Navbar() {
 
           {/* Desktop navigation */}
           <nav className="hidden items-center gap-2 sm:flex">
-            <NavLink to="/" end className={navLinkCls}>
-              Search trips
-            </NavLink>
             {user ? (
               <>
+                <NavLink to="/" end className={navLinkCls}>
+                  Search trips
+                </NavLink>
                 <NavLink to="/bookings" className={navLinkCls}>
                   My bookings
                 </NavLink>
@@ -163,46 +163,55 @@ export default function Navbar() {
         aria-label="Mobile navigation"
         className="safe-pb fixed inset-x-0 bottom-0 z-40 flex border-t border-slate-200 bg-white/95 backdrop-blur-md sm:hidden"
       >
-        <Link
-          to="/"
-          className={bottomItemCls(location.pathname === '/' || location.pathname.startsWith('/trips'))}
-        >
-          <SearchIcon className="h-5 w-5" />
-          <span>Search</span>
-        </Link>
-        <Link
-          to="/bookings"
-          className={bottomItemCls(location.pathname === '/bookings')}
-        >
-          <TicketIcon className="h-5 w-5" />
-          <span>Bookings</span>
-        </Link>
-        {isAdmin && (
-          <Link
-            to="/admin"
-            className={bottomItemCls(location.pathname.startsWith('/admin'))}
-          >
-            <BusIcon className="h-5 w-5" />
-            <span>Admin</span>
-          </Link>
-        )}
         {user ? (
-          <button
-            type="button"
-            onClick={() => setOpen((v) => !v)}
-            className={bottomItemCls(open)}
-          >
-            <UserIcon className="h-5 w-5" />
-            <span className="max-w-[72px] truncate">{user.full_name.split(' ')[0]}</span>
-          </button>
+          <>
+            <Link
+              to="/"
+              className={bottomItemCls(location.pathname === '/' || location.pathname.startsWith('/trips'))}
+            >
+              <SearchIcon className="h-5 w-5" />
+              <span>Search</span>
+            </Link>
+            <Link
+              to="/bookings"
+              className={bottomItemCls(location.pathname === '/bookings')}
+            >
+              <TicketIcon className="h-5 w-5" />
+              <span>Bookings</span>
+            </Link>
+            {isAdmin && (
+              <Link
+                to="/admin"
+                className={bottomItemCls(location.pathname.startsWith('/admin'))}
+              >
+                <BusIcon className="h-5 w-5" />
+                <span>Admin</span>
+              </Link>
+            )}
+            <button
+              type="button"
+              onClick={() => setOpen((v) => !v)}
+              className={bottomItemCls(open)}
+            >
+              <UserIcon className="h-5 w-5" />
+              <span className="max-w-[72px] truncate">{user.full_name.split(' ')[0]}</span>
+            </button>
+          </>
         ) : (
-          <Link
-            to="/login"
-            className={bottomItemCls(location.pathname === '/login' || location.pathname === '/register')}
-          >
-            <UserIcon className="h-5 w-5" />
-            <span>Account</span>
-          </Link>
+          <>
+            <Link to="/" className={bottomItemCls(location.pathname === '/')}>
+              <BusIcon className="h-5 w-5" />
+              <span>Home</span>
+            </Link>
+            <Link to="/login" className={bottomItemCls(location.pathname === '/login')}>
+              <UserIcon className="h-5 w-5" />
+              <span>Login</span>
+            </Link>
+            <Link to="/register" className={bottomItemCls(location.pathname === '/register')}>
+              <TicketIcon className="h-5 w-5" />
+              <span>Register</span>
+            </Link>
+          </>
         )}
       </nav>
     </>
