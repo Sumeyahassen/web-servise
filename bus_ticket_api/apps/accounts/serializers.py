@@ -22,7 +22,12 @@ class RegisterSerializer(serializers.ModelSerializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
+    is_admin = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ["id", "phone", "full_name", "email", "role", "is_phone_verified"]
-        read_only_fields = ["id", "phone", "role", "is_phone_verified"]
+        fields = ["id", "phone", "full_name", "email", "role", "is_admin", "is_phone_verified"]
+        read_only_fields = ["id", "phone", "role", "is_admin", "is_phone_verified"]
+
+    def get_is_admin(self, obj):
+        return obj.role == User.Role.ADMIN or obj.is_superuser or obj.is_staff

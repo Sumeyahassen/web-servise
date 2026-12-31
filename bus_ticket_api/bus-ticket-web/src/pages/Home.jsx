@@ -106,9 +106,9 @@ export default function Home() {
             {/* Travel date field matching CityPicker card style */}
             <label
               htmlFor="travel-date"
-              className="flex min-h-[60px] cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50/70 px-3.5 py-2.5 transition focus-within:border-emerald-600 focus-within:bg-white focus-within:ring-4 focus-within:ring-emerald-600/10 hover:border-slate-300 hover:bg-white"
+              className="flex min-h-[62px] cursor-pointer items-center gap-3 rounded-2xl border-2 border-slate-300 bg-white px-3.5 py-2.5 shadow-sm transition focus-within:border-emerald-600 focus-within:ring-4 focus-within:ring-emerald-600/15 hover:border-emerald-500"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 ring-1 ring-amber-100">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm shadow-amber-500/30">
                 <CalendarIcon className="h-4 w-4" />
               </span>
               <div className="min-w-0 flex-1">

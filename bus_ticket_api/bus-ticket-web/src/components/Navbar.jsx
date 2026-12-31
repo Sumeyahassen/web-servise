@@ -7,6 +7,7 @@ export default function Navbar() {
   const { user, logout } = useAuth()
   const [open, setOpen] = useState(false)
   const location = useLocation()
+  const isAdmin = Boolean(user && (user.is_admin || user.role === 'admin'))
 
   const navLinkCls = ({ isActive }) =>
     `rounded-lg px-3 py-2 text-sm font-medium transition ${
@@ -44,6 +45,11 @@ export default function Navbar() {
                 <NavLink to="/bookings" className={navLinkCls}>
                   My bookings
                 </NavLink>
+                {isAdmin && (
+                  <NavLink to="/admin" className={navLinkCls}>
+                    Admin
+                  </NavLink>
+                )}
                 <div className="ml-2 flex items-center gap-2 border-l border-emerald-700 pl-3">
                   <span className="flex items-center gap-1.5 text-sm font-medium text-emerald-100">
                     <UserIcon className="h-4 w-4" />
@@ -108,12 +114,23 @@ export default function Navbar() {
                   >
                     My bookings
                   </Link>
+                  {isAdmin && (
+                    <Link
+                      to="/admin"
+                      onClick={() => setOpen(false)}
+                      className="flex min-h-[44px] items-center justify-center rounded-xl bg-amber-400/20 px-3 text-sm font-semibold text-amber-100"
+                    >
+                      Admin Panel
+                    </Link>
+                  )}
                   <button
                     onClick={() => {
                       setOpen(false)
                       logout()
                     }}
-                    className="flex min-h-[44px] items-center justify-center rounded-xl bg-white px-3 text-sm font-semibold text-emerald-900"
+                    className={`flex min-h-[44px] items-center justify-center rounded-xl bg-white px-3 text-sm font-semibold text-emerald-900 ${
+                      isAdmin ? 'col-span-2' : ''
+                    }`}
                   >
                     Logout
                   </button>
@@ -160,6 +177,15 @@ export default function Navbar() {
           <TicketIcon className="h-5 w-5" />
           <span>Bookings</span>
         </Link>
+        {isAdmin && (
+          <Link
+            to="/admin"
+            className={bottomItemCls(location.pathname.startsWith('/admin'))}
+          >
+            <BusIcon className="h-5 w-5" />
+            <span>Admin</span>
+          </Link>
+        )}
         {user ? (
           <button
             type="button"

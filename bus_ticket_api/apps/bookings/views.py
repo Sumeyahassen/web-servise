@@ -4,6 +4,7 @@ from rest_framework.decorators import action
 from rest_framework.permissions import AllowAny, IsAuthenticated
 from rest_framework.response import Response
 
+from apps.core.permissions import IsAdminRole
 from apps.transport.models import Trip
 
 from . import services
@@ -91,3 +92,17 @@ class BookingViewSet(
         booking = self.get_object()
         booking = services.cancel_booking(booking_id=booking.pk)
         return Response(BookingSerializer(booking).data)
+
+    @action(detail=False, methods=["get"], permission_classes=[IsAdminRole], url_path="all")
+    def all_bookings(self, request):
+        """Admin-only list of all bookings across users."""
+        qs = (
+            Booking.objects.all()
+            .select_related("trip__route__origin_station__city", "trip__route__destination_station__city")
+            .prefetch_related("tickets__trip_seat")
+            .order_by("-created_at")
+        )
+        page = self.paginate_queryset(qs)
+        if page is not None:
+            return self.get_paginated_response(BookingSerializer(page, many=True).data)
+        return Response(BookingSerializer(qs, many=True).data)

@@ -52,8 +52,8 @@ export default function CityPicker({
 
   const pinCls =
     accent === 'teal'
-      ? 'bg-teal-50 text-teal-600 ring-teal-100'
-      : 'bg-emerald-50 text-emerald-600 ring-emerald-100'
+      ? 'bg-teal-600 text-white shadow-sm shadow-teal-600/30'
+      : 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30'
 
   function toggleOpen() {
     setQuery('')
@@ -69,10 +69,10 @@ export default function CityPicker({
     <div ref={containerRef} className="relative">
       {/* Trigger card */}
       <div
-        className={`group flex min-h-[60px] w-full items-center gap-3 rounded-2xl border bg-slate-50/70 px-3.5 py-2.5 transition ${
+        className={`group flex min-h-[62px] w-full items-center gap-3 rounded-2xl border-2 bg-white px-3.5 py-2.5 shadow-sm transition ${
           open
-            ? 'border-emerald-600 bg-white ring-4 ring-emerald-600/10'
-            : 'border-slate-200 hover:border-slate-300 hover:bg-white'
+            ? 'border-emerald-600 ring-4 ring-emerald-600/15'
+            : 'border-slate-300 hover:border-emerald-500'
         }`}
       >
         <button
