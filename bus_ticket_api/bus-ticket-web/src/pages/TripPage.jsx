@@ -8,11 +8,11 @@ import { apiError } from '../utils'
 
 const seatStyle = {
   available:
-    'border-slate-200 bg-white text-slate-800 hover:border-emerald-400 hover:bg-emerald-50 active:scale-95',
-  held: 'cursor-not-allowed border-amber-300 bg-amber-100 text-amber-800 opacity-85',
-  booked: 'cursor-not-allowed border-slate-200 bg-slate-200 text-slate-400',
+    'border-2 border-emerald-300 bg-white text-slate-900 shadow-sm hover:border-emerald-600 hover:bg-emerald-50 active:scale-95',
+  held: 'cursor-not-allowed border-2 border-amber-400 bg-amber-100 text-amber-900',
+  booked: 'cursor-not-allowed border-2 border-slate-300 bg-slate-200 text-slate-500',
   selected:
-    'border-emerald-700 bg-emerald-600 text-white shadow-sm shadow-emerald-600/30 ring-2 ring-emerald-600/25 active:scale-95',
+    'border-2 border-emerald-700 bg-emerald-600 text-white shadow-md shadow-emerald-600/30 ring-2 ring-emerald-500/30 active:scale-95',
 }
 const MAX_SEATS = 5
 

@@ -75,9 +75,6 @@ function GuestLanding() {
           <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
             How EthioBus works
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
-            Simple, airline-style booking built for Ethiopian intercity bus travel
-          </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
@@ -171,7 +168,10 @@ export default function Home() {
 
   useEffect(() => {
     if (!user) return
-    api.get('/cities/').then(({ data }) => setCities(data.results)).catch(() => {})
+    api
+      .get('/cities/', { params: { page_size: 100 } })
+      .then(({ data }) => setCities(data.results || []))
+      .catch(() => {})
   }, [user])
 
   if (loading) {
@@ -204,9 +204,11 @@ export default function Home() {
   return (
     <div className="space-y-8">
       {/* Hero section */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 px-4 py-8 text-white shadow-lg sm:px-10 sm:py-12">
-        <div className="pointer-events-none absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-emerald-400/15 blur-2xl" />
+      <section className="relative rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 px-4 py-8 text-white shadow-lg sm:px-10 sm:py-12">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
+          <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
+          <div className="absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-emerald-400/15 blur-2xl" />
+        </div>
 
         <div className="relative mx-auto max-w-2xl text-center">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold tracking-wide text-emerald-100 ring-1 ring-white/20">

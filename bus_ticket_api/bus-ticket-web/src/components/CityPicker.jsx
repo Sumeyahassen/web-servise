@@ -147,7 +147,7 @@ export default function CityPicker({
           <div
             role="listbox"
             aria-label={`${label} cities`}
-            className="flex max-h-[82vh] w-full flex-col overflow-hidden rounded-t-3xl border border-slate-200 bg-white shadow-2xl sm:max-h-80 sm:min-w-[290px] sm:rounded-2xl"
+            className="flex max-h-[82vh] w-full flex-col overflow-hidden rounded-t-3xl border-2 border-slate-200 bg-white shadow-2xl sm:max-h-80 sm:min-w-[290px] sm:rounded-2xl"
           >
             {/* Mobile drag handle & header */}
             <div className="border-b border-slate-100 px-4 pb-3 pt-2.5 sm:p-3">
