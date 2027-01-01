@@ -90,7 +90,7 @@ export default function CityPicker({
           </span>
 
           <div className="min-w-0 flex-1">
-            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+            <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
               {label}
             </span>
             {selectedCity ? (
@@ -99,13 +99,13 @@ export default function CityPicker({
                   {selectedCity.name_en}
                 </span>
                 {selectedCity.name_am && (
-                  <span className="truncate text-xs font-medium text-slate-400">
+                  <span className="truncate text-xs font-medium text-slate-500">
                     {selectedCity.name_am}
                   </span>
                 )}
               </div>
             ) : (
-              <span className="block truncate text-base font-medium text-slate-400">
+              <span className="block truncate text-base font-medium text-slate-500">
                 {placeholder}
               </span>
             )}

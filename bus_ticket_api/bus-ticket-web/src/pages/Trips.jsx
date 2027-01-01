@@ -6,14 +6,23 @@ import { btnCls, btnSecondaryCls, cardCls } from '../ui'
 import { apiError } from '../utils'
 
 export default function Trips() {
-  const [params] = useSearchParams()
+  const [params, setParams] = useSearchParams()
   const [trips, setTrips] = useState([])
+  const [operators, setOperators] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
   const from = params.get('from')
   const to = params.get('to')
   const date = params.get('date')
+  const operator = params.get('operator') || ''
+
+  useEffect(() => {
+    api
+      .get('/operators/', { params: { page_size: 100 } })
+      .then(({ data }) => setOperators(data.results || []))
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     setLoading(true)
@@ -24,14 +33,26 @@ export default function Trips() {
           from_city: from || undefined,
           to_city: to || undefined,
           date: date || undefined,
+          operator: operator || undefined,
           ordering: 'departure_time',
         },
       })
       .then(({ data }) => setTrips(data.results))
       .catch((err) => setError(apiError(err)))
       .finally(() => setLoading(false))
-  }, [from, to, date])
+  }, [from, to, date, operator])
 
+  function selectOperator(opId) {
+    const next = new URLSearchParams(params)
+    if (opId) {
+      next.set('operator', String(opId))
+    } else {
+      next.delete('operator')
+    }
+    setParams(next)
+  }
+
+  const selectedOp = operators.find((o) => String(o.id) === operator)
   const routeLabel =
     from || to ? `${from || 'Anywhere'} → ${to || 'Anywhere'}` : 'All available routes'
 
@@ -49,10 +70,42 @@ export default function Trips() {
           <h1 className="mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl">{routeLabel}</h1>
           <p className="text-xs text-slate-500 sm:text-sm">
             {date ? new Date(`${date}T00:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' }) : 'Any date'}
+            {selectedOp ? ` · ${selectedOp.name_en}` : ' · All buses'}
             {!loading && !error && ` · ${trips.length} ${trips.length === 1 ? 'trip' : 'trips'} found`}
           </p>
         </div>
       </div>
+
+      {/* Bus / Operator filter pills */}
+      {operators.length > 0 && (
+        <div className="flex items-center gap-2 overflow-x-auto pb-1">
+          <button
+            type="button"
+            onClick={() => selectOperator('')}
+            className={`min-h-[38px] shrink-0 rounded-xl px-3.5 text-xs font-bold transition ${
+              operator === ''
+                ? 'bg-emerald-600 text-white shadow-sm'
+                : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+            }`}
+          >
+            All buses
+          </button>
+          {operators.map((op) => (
+            <button
+              key={op.id}
+              type="button"
+              onClick={() => selectOperator(op.id)}
+              className={`min-h-[38px] shrink-0 rounded-xl px-3.5 text-xs font-bold transition ${
+                operator === String(op.id)
+                  ? 'bg-emerald-600 text-white shadow-sm'
+                  : 'border border-slate-200 bg-white text-slate-700 hover:bg-slate-50'
+              }`}
+            >
+              {op.name_en}
+            </button>
+          ))}
+        </div>
+      )}
 
       {loading && (
         <div className="space-y-3">
@@ -84,11 +137,22 @@ export default function Trips() {
           </div>
           <h2 className="mt-3 text-base font-bold text-slate-900">No trips found</h2>
           <p className="mt-1 text-sm text-slate-500">
-            Try another date or clear one of your city filters.
+            Try another date, select "All buses", or clear one of your city filters.
           </p>
-          <Link to="/" className={`${btnSecondaryCls} mt-4`}>
-            Back to search
-          </Link>
+          <div className="mt-4 flex flex-wrap justify-center gap-2">
+            {operator && (
+              <button
+                type="button"
+                onClick={() => selectOperator('')}
+                className={btnCls}
+              >
+                Show all buses
+              </button>
+            )}
+            <Link to="/" className={btnSecondaryCls}>
+              Back to search
+            </Link>
+          </div>
         </div>
       )}
 
