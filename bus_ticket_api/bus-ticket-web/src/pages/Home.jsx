@@ -419,9 +419,11 @@ export default function Home() {
   const { user, loading } = useAuth()
   const navigate = useNavigate()
   const [cities, setCities] = useState([])
+  const [operators, setOperators] = useState([])
   const [from, setFrom] = useState('')
   const [to, setTo] = useState('')
   const [date, setDate] = useState('')
+  const [operator, setOperator] = useState('')
 
   const today = formatLocalDate(0)
   const tomorrow = formatLocalDate(1)
@@ -431,6 +433,10 @@ export default function Home() {
     api
       .get('/cities/', { params: { page_size: 100 } })
       .then(({ data }) => setCities(data.results || []))
+      .catch(() => {})
+    api
+      .get('/operators/', { params: { page_size: 100 } })
+      .then(({ data }) => setOperators(data.results || []))
       .catch(() => {})
   }, [user])
 
@@ -458,6 +464,7 @@ export default function Home() {
     if (from) params.set('from', from)
     if (to) params.set('to', to)
     if (date) params.set('date', date)
+    if (operator) params.set('operator', operator)
     navigate(`/trips?${params.toString()}`)
   }
 
@@ -489,9 +496,9 @@ export default function Home() {
         {/* Search card */}
         <form
           onSubmit={onSubmit}
-          className="relative mx-auto mt-6 max-w-4xl rounded-2xl bg-white p-4 text-slate-900 shadow-xl sm:mt-8 sm:p-6"
+          className="relative mx-auto mt-6 max-w-5xl rounded-2xl bg-white p-4 text-slate-900 shadow-xl sm:mt-8 sm:p-6"
         >
-          <div className="grid gap-3 md:grid-cols-[1fr_220px]">
+          <div className="grid gap-3 md:grid-cols-[1fr_200px_200px]">
             {/* Connected From / To city picker */}
             <div className="relative grid gap-2.5 sm:grid-cols-2 sm:gap-3">
               <CityPicker
@@ -548,6 +555,34 @@ export default function Home() {
                   min={today}
                   onChange={(e) => setDate(e.target.value)}
                 />
+              </div>
+            </label>
+
+            {/* Bus / Operator selector */}
+            <label
+              htmlFor="bus-operator"
+              className="flex min-h-[62px] cursor-pointer items-center gap-3 rounded-2xl border-2 border-slate-300 bg-white px-3.5 py-2.5 shadow-sm transition focus-within:border-emerald-600 focus-within:ring-4 focus-within:ring-emerald-600/15 hover:border-emerald-500"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm shadow-emerald-600/30">
+                <BusIcon className="h-4 w-4" />
+              </span>
+              <div className="min-w-0 flex-1">
+                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Bus name
+                </span>
+                <select
+                  id="bus-operator"
+                  className="w-full bg-transparent text-base font-bold text-slate-900 focus:outline-none"
+                  value={operator}
+                  onChange={(e) => setOperator(e.target.value)}
+                >
+                  <option value="">All buses</option>
+                  {operators.map((o) => (
+                    <option key={o.id} value={o.id}>
+                      {o.name_en}
+                    </option>
+                  ))}
+                </select>
               </div>
             </label>
           </div>
