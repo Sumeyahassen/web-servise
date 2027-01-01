@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { BusIcon, EyeIcon, EyeOffIcon } from '../components/Icons'
 import { useAuth } from '../context/AuthContext'
-import { btnCls, cardCls, inputCls, labelCls } from '../ui'
+import { btnCls, cardCls, fieldHintCls, inputCls, labelCls } from '../ui'
 import { apiError, toE164 } from '../utils'
 
 export default function Register() {
@@ -33,20 +33,26 @@ export default function Register() {
 
   return (
     <div className="mx-auto mt-4 max-w-md sm:mt-8">
-      <form onSubmit={onSubmit} className={`${cardCls} space-y-4 p-6 sm:p-8`}>
-        <div className="text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
-            <BusIcon className="h-6 w-6" />
-          </span>
-          <h1 className="mt-3 text-2xl font-extrabold text-slate-900">Create account</h1>
-          <p className="mt-1 text-sm text-slate-500">Book seats and keep your tickets in one place</p>
+      <div className={`${cardCls} overflow-hidden`}>
+        <div className="flex h-1.5 w-full">
+          <div className="flex-1 bg-emerald-500" />
+          <div className="flex-1 bg-amber-400" />
+          <div className="flex-1 bg-red-600" />
         </div>
+        <form onSubmit={onSubmit} className="space-y-4 p-6 sm:p-8">
+          <div className="text-center">
+            <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-600 text-white shadow-md shadow-emerald-600/25">
+              <BusIcon className="h-6 w-6" />
+            </span>
+            <h1 className="mt-3 text-2xl font-extrabold text-slate-900">Create account</h1>
+            <p className="mt-1 text-sm text-slate-500">Book seats and keep your tickets in one place</p>
+          </div>
 
-        {error && (
-          <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-            {error}
-          </p>
-        )}
+          {error && (
+            <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-medium text-red-700">
+              {error}
+            </p>
+          )}
 
         <div>
           <label htmlFor="reg-name" className={labelCls}>
@@ -121,6 +127,7 @@ export default function Register() {
               {showPassword ? <EyeOffIcon className="h-5 w-5" /> : <EyeIcon className="h-5 w-5" />}
             </button>
           </div>
+          <p className={fieldHintCls}>Use at least 8 characters</p>
         </div>
 
         <button className={`${btnCls} w-full`} disabled={busy}>
@@ -129,11 +136,12 @@ export default function Register() {
 
         <p className="text-center text-sm text-slate-600">
           Have an account?{' '}
-          <Link to="/login" className="font-semibold text-emerald-700 hover:underline">
+          <Link to="/login" className="font-bold text-emerald-700 hover:underline">
             Login
           </Link>
         </p>
       </form>
+      </div>
     </div>
   )
 }

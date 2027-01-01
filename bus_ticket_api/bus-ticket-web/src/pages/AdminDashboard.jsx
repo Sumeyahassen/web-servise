@@ -520,34 +520,40 @@ export default function AdminDashboard() {
                         {isEditing && (
                           <form
                             onSubmit={saveTripEdit}
-                            className="mt-3 grid gap-2.5 border-t border-slate-100 pt-3 sm:grid-cols-[1fr_1fr_auto]"
+                            className="mt-3 grid gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
                           >
-                            <input
-                              type="number"
-                              min="1"
-                              step="0.01"
-                              className={inputCls}
-                              value={editingTrip.price}
-                              onChange={(e) =>
-                                setEditingTrip({ ...editingTrip, price: e.target.value })
-                              }
-                              required
-                            />
-                            <select
-                              className={inputCls}
-                              value={editingTrip.status}
-                              onChange={(e) =>
-                                setEditingTrip({ ...editingTrip, status: e.target.value })
-                              }
-                            >
-                              {TRIP_STATUSES.map((s) => (
-                                <option key={s} value={s}>
-                                  {s}
-                                </option>
-                              ))}
-                            </select>
+                            <div>
+                              <label className={labelCls}>Price (ETB)</label>
+                              <input
+                                type="number"
+                                min="1"
+                                step="0.01"
+                                className={inputCls}
+                                value={editingTrip.price}
+                                onChange={(e) =>
+                                  setEditingTrip({ ...editingTrip, price: e.target.value })
+                                }
+                                required
+                              />
+                            </div>
+                            <div>
+                              <label className={labelCls}>Trip status</label>
+                              <select
+                                className={inputCls}
+                                value={editingTrip.status}
+                                onChange={(e) =>
+                                  setEditingTrip({ ...editingTrip, status: e.target.value })
+                                }
+                              >
+                                {TRIP_STATUSES.map((s) => (
+                                  <option key={s} value={s}>
+                                    {s}
+                                  </option>
+                                ))}
+                              </select>
+                            </div>
                             <button type="submit" disabled={busy} className={btnCls}>
-                              Save
+                              Save changes
                             </button>
                           </form>
                         )}
@@ -563,57 +569,72 @@ export default function AdminDashboard() {
           {tab === 'routes' && (
             <div className="grid gap-6 md:grid-cols-2">
               <div className="space-y-4">
-                <form onSubmit={submitRoute} className={`${cardCls} space-y-3 p-4 sm:p-5`}>
-                  <h2 className="text-base font-bold text-slate-900">Add route</h2>
-                  <select
-                    className={inputCls}
-                    value={routeForm.origin_station_id}
-                    onChange={(e) =>
-                      setRouteForm({ ...routeForm, origin_station_id: e.target.value })
-                    }
-                    required
-                  >
-                    <option value="">Origin station...</option>
-                    {stations.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.city.name_en} — {s.name_en}
-                      </option>
-                    ))}
-                  </select>
-                  <select
-                    className={inputCls}
-                    value={routeForm.destination_station_id}
-                    onChange={(e) =>
-                      setRouteForm({ ...routeForm, destination_station_id: e.target.value })
-                    }
-                    required
-                  >
-                    <option value="">Destination station...</option>
-                    {stations.map((s) => (
-                      <option key={s.id} value={s.id}>
-                        {s.city.name_en} — {s.name_en}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="grid grid-cols-2 gap-3">
-                    <input
-                      type="number"
-                      min="1"
+                <form onSubmit={submitRoute} className={`${cardCls} space-y-3.5 p-5`}>
+                  <div className="border-b border-slate-100 pb-2.5">
+                    <h2 className="text-base font-extrabold text-slate-900">Add route</h2>
+                    <p className="text-xs text-slate-500">Connect an origin and destination station</p>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Origin station</label>
+                    <select
                       className={inputCls}
-                      placeholder="Distance (km)"
-                      value={routeForm.distance_km}
-                      onChange={(e) => setRouteForm({ ...routeForm, distance_km: e.target.value })}
-                    />
-                    <input
-                      type="number"
-                      min="1"
-                      className={inputCls}
-                      placeholder="Duration (min)"
-                      value={routeForm.estimated_duration_min}
+                      value={routeForm.origin_station_id}
                       onChange={(e) =>
-                        setRouteForm({ ...routeForm, estimated_duration_min: e.target.value })
+                        setRouteForm({ ...routeForm, origin_station_id: e.target.value })
                       }
-                    />
+                      required
+                    >
+                      <option value="">Select origin station...</option>
+                      {stations.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.city.name_en} — {s.name_en}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Destination station</label>
+                    <select
+                      className={inputCls}
+                      value={routeForm.destination_station_id}
+                      onChange={(e) =>
+                        setRouteForm({ ...routeForm, destination_station_id: e.target.value })
+                      }
+                      required
+                    >
+                      <option value="">Select destination station...</option>
+                      {stations.map((s) => (
+                        <option key={s.id} value={s.id}>
+                          {s.city.name_en} — {s.name_en}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelCls}>Distance (km)</label>
+                      <input
+                        type="number"
+                        min="1"
+                        className={inputCls}
+                        placeholder="e.g. 560"
+                        value={routeForm.distance_km}
+                        onChange={(e) => setRouteForm({ ...routeForm, distance_km: e.target.value })}
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Duration (min)</label>
+                      <input
+                        type="number"
+                        min="1"
+                        className={inputCls}
+                        placeholder="e.g. 480"
+                        value={routeForm.estimated_duration_min}
+                        onChange={(e) =>
+                          setRouteForm({ ...routeForm, estimated_duration_min: e.target.value })
+                        }
+                      />
+                    </div>
                   </div>
                   <button type="submit" disabled={busy} className={`${btnCls} w-full`}>
                     Add route
@@ -648,58 +669,76 @@ export default function AdminDashboard() {
               </div>
 
               <div className="space-y-4">
-                <form onSubmit={submitBus} className={`${cardCls} space-y-3 p-4 sm:p-5`}>
-                  <h2 className="text-base font-bold text-slate-900">Add bus</h2>
-                  <select
-                    className={inputCls}
-                    value={busForm.operator_id}
-                    onChange={(e) => setBusForm({ ...busForm, operator_id: e.target.value })}
-                    required
-                  >
-                    <option value="">Select operator...</option>
-                    {operators.map((o) => (
-                      <option key={o.id} value={o.id}>
-                        {o.name_en}
-                      </option>
-                    ))}
-                  </select>
-                  <div className="grid grid-cols-2 gap-3">
-                    <input
-                      className={inputCls}
-                      placeholder="Plate number"
-                      value={busForm.plate_number}
-                      onChange={(e) => setBusForm({ ...busForm, plate_number: e.target.value })}
-                      required
-                    />
+                <form onSubmit={submitBus} className={`${cardCls} space-y-3.5 p-5`}>
+                  <div className="border-b border-slate-100 pb-2.5">
+                    <h2 className="text-base font-extrabold text-slate-900">Add bus</h2>
+                    <p className="text-xs text-slate-500">Register a bus under an operator</p>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Bus operator</label>
                     <select
                       className={inputCls}
-                      value={busForm.bus_type}
-                      onChange={(e) => setBusForm({ ...busForm, bus_type: e.target.value })}
+                      value={busForm.operator_id}
+                      onChange={(e) => setBusForm({ ...busForm, operator_id: e.target.value })}
+                      required
                     >
-                      {BUS_TYPES.map((bt) => (
-                        <option key={bt} value={bt}>
-                          {bt}
+                      <option value="">Select operator...</option>
+                      {operators.map((o) => (
+                        <option key={o.id} value={o.id}>
+                          {o.name_en}
                         </option>
                       ))}
                     </select>
                   </div>
                   <div className="grid grid-cols-2 gap-3">
-                    <input
-                      type="number"
-                      min="1"
-                      max="100"
-                      className={inputCls}
-                      placeholder="Total seats"
-                      value={busForm.total_seats}
-                      onChange={(e) => setBusForm({ ...busForm, total_seats: e.target.value })}
-                      required
-                    />
-                    <input
-                      className={inputCls}
-                      placeholder="Amenities (WiFi, AC)"
-                      value={busForm.amenities}
-                      onChange={(e) => setBusForm({ ...busForm, amenities: e.target.value })}
-                    />
+                    <div>
+                      <label className={labelCls}>Plate number</label>
+                      <input
+                        className={inputCls}
+                        placeholder="e.g. ET-A12345"
+                        value={busForm.plate_number}
+                        onChange={(e) => setBusForm({ ...busForm, plate_number: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Bus type</label>
+                      <select
+                        className={inputCls}
+                        value={busForm.bus_type}
+                        onChange={(e) => setBusForm({ ...busForm, bus_type: e.target.value })}
+                      >
+                        {BUS_TYPES.map((bt) => (
+                          <option key={bt} value={bt}>
+                            {bt}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3">
+                    <div>
+                      <label className={labelCls}>Total seats</label>
+                      <input
+                        type="number"
+                        min="1"
+                        max="100"
+                        className={inputCls}
+                        placeholder="45"
+                        value={busForm.total_seats}
+                        onChange={(e) => setBusForm({ ...busForm, total_seats: e.target.value })}
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className={labelCls}>Amenities</label>
+                      <input
+                        className={inputCls}
+                        placeholder="WiFi, AC, USB"
+                        value={busForm.amenities}
+                        onChange={(e) => setBusForm({ ...busForm, amenities: e.target.value })}
+                      />
+                    </div>
                   </div>
                   <button type="submit" disabled={busy} className={`${btnCls} w-full`}>
                     Add bus
@@ -739,21 +778,29 @@ export default function AdminDashboard() {
           {tab === 'places' && (
             <div className="grid gap-6 md:grid-cols-3">
               <div className="space-y-3">
-                <form onSubmit={submitCity} className={`${cardCls} space-y-3 p-4`}>
-                  <h2 className="text-base font-bold text-slate-900">Add city</h2>
-                  <input
-                    className={inputCls}
-                    placeholder="City name (English)"
-                    value={cityForm.name_en}
-                    onChange={(e) => setCityForm({ ...cityForm, name_en: e.target.value })}
-                    required
-                  />
-                  <input
-                    className={inputCls}
-                    placeholder="Amharic name (optional)"
-                    value={cityForm.name_am}
-                    onChange={(e) => setCityForm({ ...cityForm, name_am: e.target.value })}
-                  />
+                <form onSubmit={submitCity} className={`${cardCls} space-y-3.5 p-5`}>
+                  <div className="border-b border-slate-100 pb-2">
+                    <h2 className="text-base font-extrabold text-slate-900">Add city</h2>
+                  </div>
+                  <div>
+                    <label className={labelCls}>City name (English)</label>
+                    <input
+                      className={inputCls}
+                      placeholder="e.g. Addis Ababa"
+                      value={cityForm.name_en}
+                      onChange={(e) => setCityForm({ ...cityForm, name_en: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Amharic name (optional)</label>
+                    <input
+                      className={inputCls}
+                      placeholder="e.g. አዲስ አበባ"
+                      value={cityForm.name_am}
+                      onChange={(e) => setCityForm({ ...cityForm, name_am: e.target.value })}
+                    />
+                  </div>
                   <button type="submit" disabled={busy} className={`${btnCls} w-full`}>
                     Add city
                   </button>
@@ -779,34 +826,45 @@ export default function AdminDashboard() {
               </div>
 
               <div className="space-y-3">
-                <form onSubmit={submitStation} className={`${cardCls} space-y-3 p-4`}>
-                  <h2 className="text-base font-bold text-slate-900">Add station</h2>
-                  <select
-                    className={inputCls}
-                    value={stationForm.city_id}
-                    onChange={(e) => setStationForm({ ...stationForm, city_id: e.target.value })}
-                    required
-                  >
-                    <option value="">Select city...</option>
-                    {cities.map((c) => (
-                      <option key={c.id} value={c.id}>
-                        {c.name_en}
-                      </option>
-                    ))}
-                  </select>
-                  <input
-                    className={inputCls}
-                    placeholder="Station name (English)"
-                    value={stationForm.name_en}
-                    onChange={(e) => setStationForm({ ...stationForm, name_en: e.target.value })}
-                    required
-                  />
-                  <input
-                    className={inputCls}
-                    placeholder="Address (optional)"
-                    value={stationForm.address}
-                    onChange={(e) => setStationForm({ ...stationForm, address: e.target.value })}
-                  />
+                <form onSubmit={submitStation} className={`${cardCls} space-y-3.5 p-5`}>
+                  <div className="border-b border-slate-100 pb-2">
+                    <h2 className="text-base font-extrabold text-slate-900">Add station</h2>
+                  </div>
+                  <div>
+                    <label className={labelCls}>City</label>
+                    <select
+                      className={inputCls}
+                      value={stationForm.city_id}
+                      onChange={(e) => setStationForm({ ...stationForm, city_id: e.target.value })}
+                      required
+                    >
+                      <option value="">Select city...</option>
+                      {cities.map((c) => (
+                        <option key={c.id} value={c.id}>
+                          {c.name_en}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Station name (English)</label>
+                    <input
+                      className={inputCls}
+                      placeholder="e.g. Autobus Tera"
+                      value={stationForm.name_en}
+                      onChange={(e) => setStationForm({ ...stationForm, name_en: e.target.value })}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Address (optional)</label>
+                    <input
+                      className={inputCls}
+                      placeholder="Street or landmark"
+                      value={stationForm.address}
+                      onChange={(e) => setStationForm({ ...stationForm, address: e.target.value })}
+                    />
+                  </div>
                   <button type="submit" disabled={busy} className={`${btnCls} w-full`}>
                     Add station
                   </button>
@@ -834,25 +892,35 @@ export default function AdminDashboard() {
               </div>
 
               <div className="space-y-3">
-                <form onSubmit={submitOperator} className={`${cardCls} space-y-3 p-4`}>
-                  <h2 className="text-base font-bold text-slate-900">Add operator</h2>
-                  <input
-                    className={inputCls}
-                    placeholder="Operator name (English)"
-                    value={operatorForm.name_en}
-                    onChange={(e) =>
-                      setOperatorForm({ ...operatorForm, name_en: e.target.value })
-                    }
-                    required
-                  />
-                  <input
-                    className={inputCls}
-                    placeholder="Contact phone (optional)"
-                    value={operatorForm.contact_phone}
-                    onChange={(e) =>
-                      setOperatorForm({ ...operatorForm, contact_phone: e.target.value })
-                    }
-                  />
+                <form onSubmit={submitOperator} className={`${cardCls} space-y-3.5 p-5`}>
+                  <div className="border-b border-slate-100 pb-2">
+                    <h2 className="text-base font-extrabold text-slate-900">Add operator</h2>
+                  </div>
+                  <div>
+                    <label className={labelCls}>Operator name (English)</label>
+                    <input
+                      className={inputCls}
+                      placeholder="e.g. Selam Bus"
+                      value={operatorForm.name_en}
+                      onChange={(e) =>
+                        setOperatorForm({ ...operatorForm, name_en: e.target.value })
+                      }
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className={labelCls}>Contact phone (optional)</label>
+                    <input
+                      type="tel"
+                      inputMode="tel"
+                      className={inputCls}
+                      placeholder="0911223344"
+                      value={operatorForm.contact_phone}
+                      onChange={(e) =>
+                        setOperatorForm({ ...operatorForm, contact_phone: e.target.value })
+                      }
+                    />
+                  </div>
                   <button type="submit" disabled={busy} className={`${btnCls} w-full`}>
                     Add operator
                   </button>

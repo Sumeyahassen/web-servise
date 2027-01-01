@@ -6,6 +6,7 @@ import cityDiredawa from '../assets/city-diredawa.jpg'
 import cityGondar from '../assets/city-gondar.jpg'
 import cityHawassa from '../assets/city-hawassa.jpg'
 import heroEthiopia from '../assets/hero-ethiopia.jpg'
+import BusPicker from '../components/BusPicker'
 import CityPicker from '../components/CityPicker'
 import {
   ArrowRightIcon,
@@ -496,10 +497,10 @@ export default function Home() {
         {/* Search card */}
         <form
           onSubmit={onSubmit}
-          className="relative mx-auto mt-6 max-w-5xl rounded-2xl bg-white p-4 text-slate-900 shadow-xl sm:mt-8 sm:p-6"
+          className="relative mx-auto mt-6 max-w-4xl rounded-2xl border border-slate-200 bg-white p-4 text-slate-900 shadow-2xl sm:mt-8 sm:p-6"
         >
-          <div className="grid gap-3 md:grid-cols-[1fr_200px_200px]">
-            {/* Connected From / To city picker */}
+          <div className="space-y-3">
+            {/* Row 1: Connected From / To city picker */}
             <div className="relative grid gap-2.5 sm:grid-cols-2 sm:gap-3">
               <CityPicker
                 id="from-city"
@@ -517,7 +518,7 @@ export default function Home() {
                 type="button"
                 onClick={swapCities}
                 aria-label="Swap origin and destination"
-                className="absolute left-1/2 top-1/2 z-10 flex h-9 w-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-slate-200 bg-white text-slate-600 shadow-md transition hover:border-emerald-300 hover:bg-emerald-50 hover:text-emerald-700 active:scale-90 sm:h-10 sm:w-10"
+                className="absolute left-1/2 top-1/2 z-10 flex h-10 w-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-slate-200 bg-white text-slate-700 shadow-md transition hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700 active:scale-90"
               >
                 <SwapIcon className="h-4 w-4 rotate-90 sm:rotate-0" />
               </button>
@@ -535,68 +536,53 @@ export default function Home() {
               />
             </div>
 
-            {/* Travel date field matching CityPicker card style */}
-            <label
-              htmlFor="travel-date"
-              className="flex min-h-[62px] cursor-pointer items-center gap-3 rounded-2xl border-2 border-slate-300 bg-white px-3.5 py-2.5 shadow-sm transition focus-within:border-emerald-600 focus-within:ring-4 focus-within:ring-emerald-600/15 hover:border-emerald-500"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm shadow-amber-500/30">
-                <CalendarIcon className="h-4 w-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Travel date
+            {/* Row 2: Date + Bus name */}
+            <div className="grid gap-3 sm:grid-cols-2">
+              {/* Travel date field matching CityPicker card style */}
+              <label
+                htmlFor="travel-date"
+                className="flex min-h-[62px] cursor-pointer items-center gap-3 rounded-2xl border-2 border-slate-300 bg-white px-3.5 py-2.5 shadow-sm transition focus-within:border-emerald-600 focus-within:ring-4 focus-within:ring-emerald-600/15 hover:border-emerald-500"
+              >
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-white shadow-sm shadow-amber-500/30">
+                  <CalendarIcon className="h-4 w-4" />
                 </span>
-                <input
-                  id="travel-date"
-                  type="date"
-                  className="w-full bg-transparent text-base font-bold text-slate-900 focus:outline-none"
-                  value={date}
-                  min={today}
-                  onChange={(e) => setDate(e.target.value)}
-                />
-              </div>
-            </label>
+                <div className="min-w-0 flex-1">
+                  <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-600">
+                    Travel date
+                  </span>
+                  <input
+                    id="travel-date"
+                    type="date"
+                    className="w-full bg-transparent text-base font-bold text-slate-900 focus:outline-none"
+                    value={date}
+                    min={today}
+                    onChange={(e) => setDate(e.target.value)}
+                  />
+                </div>
+              </label>
 
-            {/* Bus / Operator selector */}
-            <label
-              htmlFor="bus-operator"
-              className="flex min-h-[62px] cursor-pointer items-center gap-3 rounded-2xl border-2 border-slate-300 bg-white px-3.5 py-2.5 shadow-sm transition focus-within:border-emerald-600 focus-within:ring-4 focus-within:ring-emerald-600/15 hover:border-emerald-500"
-            >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white shadow-sm shadow-emerald-600/30">
-                <BusIcon className="h-4 w-4" />
-              </span>
-              <div className="min-w-0 flex-1">
-                <span className="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                  Bus name
-                </span>
-                <select
-                  id="bus-operator"
-                  className="w-full bg-transparent text-base font-bold text-slate-900 focus:outline-none"
-                  value={operator}
-                  onChange={(e) => setOperator(e.target.value)}
-                >
-                  <option value="">All buses</option>
-                  {operators.map((o) => (
-                    <option key={o.id} value={o.id}>
-                      {o.name_en}
-                    </option>
-                  ))}
-                </select>
-              </div>
-            </label>
+              {/* Bus / Operator selector */}
+              <BusPicker
+                id="bus-operator"
+                label="Bus name"
+                placeholder="All buses"
+                value={operator}
+                onChange={setOperator}
+                operators={operators}
+              />
+            </div>
           </div>
 
           <div className="mt-4 flex flex-col gap-3 border-t border-slate-100 pt-4 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">Quick date:</span>
+              <span className="text-xs font-semibold text-slate-600">Quick date:</span>
               <button
                 type="button"
                 onClick={() => setDate(today)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   date === today
-                    ? 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 Today
@@ -604,10 +590,10 @@ export default function Home() {
               <button
                 type="button"
                 onClick={() => setDate(tomorrow)}
-                className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
+                className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
                   date === tomorrow
-                    ? 'bg-emerald-100 text-emerald-800 ring-1 ring-emerald-300'
-                    : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                    ? 'bg-emerald-600 text-white shadow-sm'
+                    : 'bg-slate-100 text-slate-700 hover:bg-slate-200'
                 }`}
               >
                 Tomorrow
@@ -616,14 +602,14 @@ export default function Home() {
                 <button
                   type="button"
                   onClick={() => setDate('')}
-                  className="rounded-lg px-2.5 py-1.5 text-xs font-medium text-slate-500 hover:bg-slate-100"
+                  className="rounded-lg px-2.5 py-1.5 text-xs font-semibold text-slate-600 hover:bg-slate-100"
                 >
                   Any date
                 </button>
               )}
             </div>
 
-            <button type="submit" className={`${btnCls} w-full sm:w-auto sm:min-w-[180px]`}>
+            <button type="submit" className={`${btnCls} w-full sm:w-auto sm:min-w-[200px]`}>
               <SearchIcon className="h-4 w-4" />
               Search buses
             </button>
