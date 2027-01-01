@@ -1,12 +1,19 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import api from '../api/client'
+import cityBahirdar from '../assets/city-bahirdar.jpg'
+import cityDiredawa from '../assets/city-diredawa.jpg'
+import cityGondar from '../assets/city-gondar.jpg'
+import cityHawassa from '../assets/city-hawassa.jpg'
+import heroEthiopia from '../assets/hero-ethiopia.jpg'
 import CityPicker from '../components/CityPicker'
 import {
   ArrowRightIcon,
   BusIcon,
   CalendarIcon,
   CheckCircleIcon,
+  ClockIcon,
+  MapPinIcon,
   SearchIcon,
   ShieldCheckIcon,
   SwapIcon,
@@ -24,105 +31,337 @@ function formatLocalDate(offsetDays = 0) {
   return `${y}-${m}-${day}`
 }
 
+const HERO_SLIDES = [
+  { src: heroEthiopia, label: 'Ethiopian Highlands Highway' },
+  { src: cityBahirdar, label: 'Bahir Dar · Blue Nile Falls' },
+  { src: cityHawassa, label: 'Hawassa · Rift Valley' },
+  { src: cityGondar, label: 'Gondar · Fasil Ghebbi' },
+  { src: cityDiredawa, label: 'Dire Dawa · Eastern Route' },
+]
+
+const POPULAR_ROUTES = [
+  { from: 'Addis Ababa', to: 'Bahir Dar', tag: 'Daily departures', img: cityBahirdar },
+  { from: 'Addis Ababa', to: 'Hawassa', tag: 'Express & VIP', img: cityHawassa },
+  { from: 'Addis Ababa', to: 'Gondar', tag: 'Morning coaches', img: cityGondar },
+  { from: 'Addis Ababa', to: 'Dire Dawa', tag: 'Long distance', img: cityDiredawa },
+]
+
 function GuestLanding() {
+  const [slide, setSlide] = useState(0)
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSlide((s) => (s + 1) % HERO_SLIDES.length)
+    }, 6000)
+    return () => clearInterval(id)
+  }, [])
+
   return (
-    <div className="space-y-8">
-      {/* Hero */}
-      <section className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-emerald-900 via-emerald-800 to-teal-700 px-5 py-10 text-white shadow-xl sm:px-10 sm:py-14">
-        <div className="pointer-events-none absolute -right-14 -top-14 h-56 w-56 rounded-full bg-white/10 blur-2xl" />
-        <div className="pointer-events-none absolute -bottom-16 -left-12 h-52 w-52 rounded-full bg-amber-400/15 blur-2xl" />
+    <div className="space-y-8 sm:space-y-10">
+      {/* Animated Ethiopian intercity photo Hero */}
+      <section className="relative overflow-hidden rounded-3xl bg-slate-900 text-white shadow-xl">
+        {HERO_SLIDES.map((item, idx) => (
+          <img
+            key={item.label}
+            src={item.src}
+            alt={item.label}
+            className={`animate-ken-burns absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${
+              idx === slide ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        ))}
+        <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/45" />
 
-        <div className="relative mx-auto max-w-2xl text-center">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-bold tracking-wide text-emerald-100 ring-1 ring-white/25">
-            <BusIcon className="h-4 w-4" />
-            EthioBus Online Ticketing System
-          </span>
+        {/* Subtle Ethiopian green-gold-red accent bar */}
+        <div className="relative z-10 flex h-1.5 w-full">
+          <div className="flex-1 bg-emerald-500" />
+          <div className="flex-1 bg-amber-400" />
+          <div className="flex-1 bg-red-600" />
+        </div>
 
-          <h1 className="mt-4 text-3xl font-extrabold tracking-tight sm:text-5xl">
-            Travel across Ethiopia with confidence
-          </h1>
+        <div className="relative z-10 grid items-center gap-8 px-5 py-9 sm:px-10 sm:py-12 lg:grid-cols-[1.2fr_0.9fr]">
+          {/* Left: Brand message + CTAs */}
+          <div className="animate-fade-up text-center lg:text-left">
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold tracking-wide text-amber-300 ring-1 ring-amber-300/30">
+              <BusIcon className="h-4 w-4" />
+              EthioBus · National Intercity Travel
+            </span>
 
-          <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-emerald-100 sm:text-base">
-            EthioBus connects passengers with trusted intercity bus operators. Create an account
-            to search live departures, choose your exact seat, and pay securely online with Chapa.
-          </p>
+            <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+              Your journey across Ethiopia starts here
+            </h1>
 
-          <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-            <Link
-              to="/register"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-amber-400 px-7 py-3 text-base font-extrabold text-slate-950 shadow-lg shadow-amber-400/30 transition hover:bg-amber-300 active:scale-[0.98]"
-            >
-              Register now
-              <ArrowRightIcon className="h-4 w-4" />
-            </Link>
-            <Link
-              to="/login"
-              className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl border-2 border-white/40 bg-white/10 px-7 py-3 text-base font-bold text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-[0.98]"
-            >
-              Login to your account
-            </Link>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-emerald-100 sm:text-base lg:mx-0">
+              <strong className="text-white">EthioBus</strong> brings modern, reliable intercity
+              bus booking to every traveler. Register or sign in to check live schedules, select
+              your preferred seat, and receive an instant digital boarding pass via Chapa.
+            </p>
+
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row lg:justify-start">
+              <Link
+                to="/register"
+                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-amber-400 px-7 py-3 text-base font-extrabold text-slate-950 shadow-lg shadow-amber-400/30 transition hover:bg-amber-300 active:scale-[0.98]"
+              >
+                Create free account
+                <ArrowRightIcon className="h-4 w-4" />
+              </Link>
+              <Link
+                to="/login"
+                className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl border-2 border-white/40 bg-white/10 px-7 py-3 text-base font-bold text-white backdrop-blur-sm transition hover:bg-white/20 active:scale-[0.98]"
+              >
+                Login
+              </Link>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs font-medium text-emerald-100 lg:justify-start">
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircleIcon className="h-4 w-4 text-amber-300" />
+                Free 30-second signup
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircleIcon className="h-4 w-4 text-amber-300" />
+                10-min seat hold
+              </span>
+              <span className="inline-flex items-center gap-1.5">
+                <CheckCircleIcon className="h-4 w-4 text-amber-300" />
+                telebirr & CBE Birr via Chapa
+              </span>
+            </div>
           </div>
 
-          <p className="mt-4 text-xs text-emerald-200">
-            Registration takes less than 30 seconds — required to search routes and book seats.
-          </p>
+          {/* Right: Visual Sample Boarding Pass */}
+          <div className="animate-float mx-auto w-full max-w-sm rounded-2xl bg-white p-5 text-slate-900 shadow-2xl ring-1 ring-white/20">
+            <div className="flex items-center justify-between border-b border-dashed border-slate-200 pb-3">
+              <div className="flex items-center gap-2">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white">
+                  <BusIcon className="h-4 w-4" />
+                </span>
+                <div>
+                  <p className="text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+                    EthioBus Boarding Pass
+                  </p>
+                  <p className="text-[11px] text-slate-500">Selam Bus · VIP Coach</p>
+                </div>
+              </div>
+              <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 text-[11px] font-bold text-emerald-800">
+                Confirmed
+              </span>
+            </div>
+
+            <div className="my-4 flex items-center justify-between gap-2">
+              <div>
+                <p className="text-[11px] font-semibold uppercase text-slate-400">From</p>
+                <p className="text-base font-extrabold text-slate-900">Addis Ababa</p>
+                <p className="text-xs text-slate-500">Autobus Tera</p>
+              </div>
+              <div className="flex flex-col items-center px-2">
+                <ArrowRightIcon className="h-5 w-5 text-emerald-700" />
+                <span className="mt-0.5 text-[10px] font-bold text-slate-400">Direct</span>
+              </div>
+              <div className="text-right">
+                <p className="text-[11px] font-semibold uppercase text-slate-400">To</p>
+                <p className="text-base font-extrabold text-slate-900">Bahir Dar</p>
+                <p className="text-xs text-slate-500">Main Terminal</p>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2 rounded-xl bg-slate-100 p-3 text-center">
+              <div>
+                <p className="text-[10px] font-bold uppercase text-slate-400">Departure</p>
+                <p className="text-xs font-extrabold text-slate-800">06:00 AM</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase text-slate-400">Seat</p>
+                <p className="text-xs font-extrabold text-emerald-700">Seat 12</p>
+              </div>
+              <div>
+                <p className="text-[10px] font-bold uppercase text-slate-400">Ticket ID</p>
+                <p className="font-mono text-xs font-extrabold text-slate-800">ET-8492</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Slide indicator */}
+        <div className="relative z-10 flex items-center justify-between border-t border-white/10 bg-slate-950/45 px-5 py-2.5 text-xs text-slate-200 sm:px-10">
+          <span className="font-medium">{HERO_SLIDES[slide].label}</span>
+          <div className="flex items-center gap-1.5">
+            {HERO_SLIDES.map((item, idx) => (
+              <button
+                key={item.label}
+                type="button"
+                aria-label={`Show ${item.label}`}
+                onClick={() => setSlide(idx)}
+                className={`h-2 rounded-full transition-all ${
+                  idx === slide ? 'w-6 bg-amber-400' : 'w-2 bg-white/40 hover:bg-white/70'
+                }`}
+              />
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* How it works */}
+      {/* Quick Action Bar (Book / Manage / Travel Info) */}
+      <section className="grid gap-3 sm:grid-cols-3">
+        <Link
+          to="/register"
+          className={`${cardCls} flex items-center gap-3.5 border-l-4 border-l-emerald-600 p-4 transition hover:shadow-md`}
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
+            <SearchIcon className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-extrabold text-slate-900">Book a Trip</p>
+            <p className="text-xs text-slate-500">Register to search routes & fares</p>
+          </div>
+        </Link>
+
+        <Link
+          to="/login"
+          className={`${cardCls} flex items-center gap-3.5 border-l-4 border-l-amber-500 p-4 transition hover:shadow-md`}
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-500 text-slate-950">
+            <TicketIcon className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-extrabold text-slate-900">Manage Bookings</p>
+            <p className="text-xs text-slate-500">Login to view or pay for tickets</p>
+          </div>
+        </Link>
+
+        <Link
+          to="/register"
+          className={`${cardCls} flex items-center gap-3.5 border-l-4 border-l-teal-600 p-4 transition hover:shadow-md`}
+        >
+          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-600 text-white">
+            <ClockIcon className="h-5 w-5" />
+          </span>
+          <div>
+            <p className="text-sm font-extrabold text-slate-900">Departure Schedules</p>
+            <p className="text-xs text-slate-500">Check live buses & seat maps</p>
+          </div>
+        </Link>
+      </section>
+
+      {/* What is EthioBus - 3 simple steps */}
       <section className="space-y-4">
         <div className="text-center">
-          <h2 className="text-xl font-extrabold text-slate-900 sm:text-2xl">
-            How EthioBus works
+          <span className="text-xs font-bold uppercase tracking-widest text-emerald-700">
+            Simple & Fast
+          </span>
+          <h2 className="mt-1 text-2xl font-extrabold text-slate-900 sm:text-3xl">
+            How EthioBus works in 3 steps
           </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Everything you need to plan and book your trip from your phone
+          </p>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-3">
-          <div className={`${cardCls} p-5`}>
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-emerald-600 text-sm font-extrabold text-white">
-              1
-            </span>
-            <h3 className="mt-3 text-base font-bold text-slate-900">Create your account</h3>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              Register with your Ethiopian phone number so your tickets and seat holds are saved
-              safely under your profile.
+          <div className={`${cardCls} relative p-5`}>
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-base font-extrabold text-white shadow-sm shadow-emerald-600/30">
+                1
+              </span>
+              <h3 className="text-base font-extrabold text-slate-900">Register & sign in</h3>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Sign up with your Ethiopian phone number. Your account keeps your seat reservations,
+              passenger names, and ticket codes safe.
             </p>
           </div>
 
-          <div className={`${cardCls} p-5`}>
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-teal-600 text-sm font-extrabold text-white">
-              2
-            </span>
-            <h3 className="mt-3 text-base font-bold text-slate-900">Search & pick seats</h3>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              Compare departure times, bus types, and ETB fares, then tap your exact seats on the
-              live bus seat map.
+          <div className={`${cardCls} relative p-5`}>
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-teal-600 text-base font-extrabold text-white shadow-sm shadow-teal-600/30">
+                2
+              </span>
+              <h3 className="text-base font-extrabold text-slate-900">Search & pick seats</h3>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Choose your origin, destination, and date. View departure times, ETB prices, and tap
+              available seats directly on the bus layout.
             </p>
           </div>
 
-          <div className={`${cardCls} p-5`}>
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-500 text-sm font-extrabold text-slate-950">
-              3
-            </span>
-            <h3 className="mt-3 text-base font-bold text-slate-900">Pay & board</h3>
-            <p className="mt-1 text-sm leading-relaxed text-slate-600">
-              Seats are held for 10 minutes while you pay via Chapa. Receive your verified ticket
-              code instantly.
+          <div className={`${cardCls} relative p-5`}>
+            <div className="flex items-center gap-3">
+              <span className="inline-flex h-10 w-10 items-center justify-center rounded-xl bg-amber-500 text-base font-extrabold text-slate-950 shadow-sm shadow-amber-500/30">
+                3
+              </span>
+              <h3 className="text-base font-extrabold text-slate-900">Pay & get your ticket</h3>
+            </div>
+            <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              Your seats are held for 10 minutes while you pay via Chapa. Once confirmed, your
+              digital ticket code is ready to show at boarding.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* Popular Routes preview */}
+      <section className="space-y-4">
+        <div className="flex flex-col items-start justify-between gap-2 sm:flex-row sm:items-end">
+          <div>
+            <h2 className="text-xl font-extrabold text-slate-900">Popular routes</h2>
+            <p className="text-sm text-slate-600">
+              Sign in or register to view live schedules, prices, and open seats
+            </p>
+          </div>
+          <Link to="/register" className="text-sm font-bold text-emerald-700 hover:underline">
+            Register to search all routes →
+          </Link>
+        </div>
+
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+          {POPULAR_ROUTES.map((r) => (
+            <Link
+              key={`${r.from}-${r.to}`}
+              to="/login"
+              className="group relative flex min-h-[190px] flex-col justify-between overflow-hidden rounded-2xl bg-slate-900 p-4 text-white shadow-md transition hover:-translate-y-0.5 hover:shadow-xl"
+            >
+              <img
+                src={r.img}
+                alt={`${r.to}, Ethiopia`}
+                className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/45 to-slate-950/20" />
+
+              <div className="relative z-10 flex items-center justify-between">
+                <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/20 text-white backdrop-blur-sm">
+                  <MapPinIcon className="h-4 w-4" />
+                </span>
+                <span className="rounded-full bg-amber-400 px-2.5 py-0.5 text-[11px] font-bold text-slate-950">
+                  {r.tag}
+                </span>
+              </div>
+
+              <div className="relative z-10">
+                <div className="flex items-center gap-1.5 text-base font-extrabold text-white">
+                  <span>{r.from}</span>
+                  <ArrowRightIcon className="h-4 w-4 text-amber-300 transition-transform group-hover:translate-x-0.5" />
+                  <span>{r.to}</span>
+                </div>
+                <p className="mt-1 flex items-center gap-1 text-xs font-medium text-slate-200">
+                  <ClockIcon className="h-3.5 w-3.5 text-amber-300" />
+                  Login to view times
+                </p>
+              </div>
+            </Link>
+          ))}
         </div>
       </section>
 
       {/* Why EthioBus */}
-      <section className={`${cardCls} grid gap-4 p-5 sm:grid-cols-3 sm:p-6`}>
+      <section className={`${cardCls} grid gap-5 p-5 sm:grid-cols-3 sm:p-6`}>
         <div className="flex items-start gap-3">
           <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600 text-white">
             <TicketIcon className="h-5 w-5" />
           </span>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Live seat availability</h3>
+            <h3 className="text-sm font-bold text-slate-900">No double booking</h3>
             <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
-              No double booking — see available, held, and booked seats in real time.
+              Real-time seat locking ensures your chosen seat stays yours during checkout.
             </p>
           </div>
         </div>
@@ -134,7 +373,7 @@ function GuestLanding() {
           <div>
             <h3 className="text-sm font-bold text-slate-900">Secure Chapa checkout</h3>
             <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
-              Pay safely with telebirr, CBE Birr, or cards through verified Chapa payments.
+              Pay safely with telebirr, CBE Birr, or cards with instant payment verification.
             </p>
           </div>
         </div>
@@ -144,11 +383,32 @@ function GuestLanding() {
             <CheckCircleIcon className="h-5 w-5" />
           </span>
           <div>
-            <h3 className="text-sm font-bold text-slate-900">Digital ticket history</h3>
+            <h3 className="text-sm font-bold text-slate-900">All tickets in one place</h3>
             <p className="mt-0.5 text-xs leading-relaxed text-slate-600">
-              Access all your upcoming and past bookings anytime from your phone.
+              View upcoming trips, pending holds, and ticket codes anytime on mobile.
             </p>
           </div>
+        </div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center sm:flex sm:items-center sm:justify-between sm:text-left">
+        <div>
+          <h2 className="text-lg font-extrabold text-slate-900">Ready to book your next trip?</h2>
+          <p className="mt-0.5 text-sm text-slate-600">
+            Create an account or log in to search live buses and reserve your seat.
+          </p>
+        </div>
+        <div className="mt-4 flex flex-col gap-2 sm:mt-0 sm:flex-row">
+          <Link to="/register" className={btnCls}>
+            Register
+          </Link>
+          <Link
+            to="/login"
+            className="inline-flex min-h-[46px] items-center justify-center rounded-xl border-2 border-emerald-600 bg-white px-5 py-2.5 text-sm font-bold text-emerald-700 transition hover:bg-emerald-50"
+          >
+            Login
+          </Link>
         </div>
       </section>
     </div>
@@ -204,10 +464,14 @@ export default function Home() {
   return (
     <div className="space-y-8">
       {/* Hero section */}
-      <section className="relative rounded-3xl bg-gradient-to-br from-emerald-800 via-emerald-700 to-teal-700 px-4 py-8 text-white shadow-lg sm:px-10 sm:py-12">
+      <section className="relative rounded-3xl bg-slate-900 px-4 py-8 text-white shadow-xl sm:px-10 sm:py-12">
         <div className="pointer-events-none absolute inset-0 overflow-hidden rounded-3xl">
-          <div className="absolute -right-12 -top-12 h-48 w-48 rounded-full bg-white/10 blur-2xl" />
-          <div className="absolute -bottom-16 -left-10 h-44 w-44 rounded-full bg-emerald-400/15 blur-2xl" />
+          <img
+            src={heroEthiopia}
+            alt="Ethiopian intercity highway"
+            className="h-full w-full object-cover object-center"
+          />
+          <div className="absolute inset-0 bg-gradient-to-b from-slate-950/80 via-slate-950/70 to-slate-950/85" />
         </div>
 
         <div className="relative mx-auto max-w-2xl text-center">
