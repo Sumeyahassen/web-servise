@@ -31,6 +31,14 @@ function formatLocalDate(offsetDays = 0) {
   return `${y}-${m}-${day}`
 }
 
+const HERO_SLIDES = [
+  { src: heroEthiopia, label: 'Ethiopian Highlands Highway' },
+  { src: cityBahirdar, label: 'Bahir Dar · Blue Nile Falls' },
+  { src: cityHawassa, label: 'Hawassa · Rift Valley' },
+  { src: cityGondar, label: 'Gondar · Fasil Ghebbi' },
+  { src: cityDiredawa, label: 'Dire Dawa · Eastern Route' },
+]
+
 const POPULAR_ROUTES = [
   { from: 'Addis Ababa', to: 'Bahir Dar', tag: 'Daily departures', img: cityBahirdar },
   { from: 'Addis Ababa', to: 'Hawassa', tag: 'Express & VIP', img: cityHawassa },
@@ -39,15 +47,29 @@ const POPULAR_ROUTES = [
 ]
 
 function GuestLanding() {
+  const [slide, setSlide] = useState(0)
+
+  useEffect(() => {
+    const id = setInterval(() => {
+      setSlide((s) => (s + 1) % HERO_SLIDES.length)
+    }, 6000)
+    return () => clearInterval(id)
+  }, [])
+
   return (
     <div className="space-y-8 sm:space-y-10">
-      {/* Ethiopian intercity photo Hero */}
+      {/* Animated Ethiopian intercity photo Hero */}
       <section className="relative overflow-hidden rounded-3xl bg-slate-900 text-white shadow-xl">
-        <img
-          src={heroEthiopia}
-          alt="Modern intercity bus traveling through the Ethiopian highlands"
-          className="absolute inset-0 h-full w-full object-cover object-center"
-        />
+        {HERO_SLIDES.map((item, idx) => (
+          <img
+            key={item.label}
+            src={item.src}
+            alt={item.label}
+            className={`animate-ken-burns absolute inset-0 h-full w-full object-cover object-center transition-opacity duration-1000 ${
+              idx === slide ? 'opacity-100' : 'opacity-0'
+            }`}
+          />
+        ))}
         <div className="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-950/75 to-slate-950/45" />
 
         {/* Subtle Ethiopian green-gold-red accent bar */}
@@ -59,7 +81,7 @@ function GuestLanding() {
 
         <div className="relative z-10 grid items-center gap-8 px-5 py-9 sm:px-10 sm:py-12 lg:grid-cols-[1.2fr_0.9fr]">
           {/* Left: Brand message + CTAs */}
-          <div className="text-center lg:text-left">
+          <div className="animate-fade-up text-center lg:text-left">
             <span className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1 text-xs font-bold tracking-wide text-amber-300 ring-1 ring-amber-300/30">
               <BusIcon className="h-4 w-4" />
               EthioBus · National Intercity Travel
@@ -108,7 +130,7 @@ function GuestLanding() {
           </div>
 
           {/* Right: Visual Sample Boarding Pass */}
-          <div className="mx-auto w-full max-w-sm rounded-2xl bg-white p-5 text-slate-900 shadow-2xl ring-1 ring-white/20">
+          <div className="animate-float mx-auto w-full max-w-sm rounded-2xl bg-white p-5 text-slate-900 shadow-2xl ring-1 ring-white/20">
             <div className="flex items-center justify-between border-b border-dashed border-slate-200 pb-3">
               <div className="flex items-center gap-2">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-700 text-white">
@@ -157,6 +179,24 @@ function GuestLanding() {
                 <p className="font-mono text-xs font-extrabold text-slate-800">ET-8492</p>
               </div>
             </div>
+          </div>
+        </div>
+
+        {/* Slide indicator */}
+        <div className="relative z-10 flex items-center justify-between border-t border-white/10 bg-slate-950/45 px-5 py-2.5 text-xs text-slate-200 sm:px-10">
+          <span className="font-medium">{HERO_SLIDES[slide].label}</span>
+          <div className="flex items-center gap-1.5">
+            {HERO_SLIDES.map((item, idx) => (
+              <button
+                key={item.label}
+                type="button"
+                aria-label={`Show ${item.label}`}
+                onClick={() => setSlide(idx)}
+                className={`h-2 rounded-full transition-all ${
+                  idx === slide ? 'w-6 bg-amber-400' : 'w-2 bg-white/40 hover:bg-white/70'
+                }`}
+              />
+            ))}
           </div>
         </div>
       </section>
